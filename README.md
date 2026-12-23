@@ -22,7 +22,7 @@ Then every screen shows "Merry Christmas!" for 10 seconds and the story starts a
 
 ## Play it on a computer
 
-Needs [Node](https://nodejs.org) 20.11 or newer and Google Chrome. Install once (about 300 MB):
+Needs [Node](https://nodejs.org) 20.11 or newer and Google Chrome. Install once (about 320 MB):
 
     npm install -g https://github.com/madhavsharma-alt/command/archive/refs/heads/main.tar.gz
 

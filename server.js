@@ -41,7 +41,7 @@ http.createServer(async (req, res) => {
   const ips = Object.values(os.networkInterfaces()).flat().filter(i => i.family === 'IPv4' && !i.internal).map(i => i.address);
   console.log(`${mode}, ${screens} screens. Preview all: http://localhost:${PORT}/wall\nFactory line on 4 more displays, preview: http://localhost:${PORT}/factory\nRun on each display (N = screen number, 1 = leftmost):`);
   for (const ip of ips.length ? ips : ['localhost']) console.log(`  Mac/Linux:  curl -s http://${ip}:${PORT}/screen.sh | sh -s N\n  Windows:    & ([scriptblock]::Create((irm http://${ip}:${PORT}/screen.ps1))) N`);
-  console.log('For a factory display use  MODE=factory sh -s N  (Windows: first run $env:MODE = "factory"), N = 1 to 4.');
+  console.log('For a factory display use  MODE=factory sh -s N  (Windows: first run $env:MODE = "factory"), N = 1 to 4, and 1 is the rightmost.');
   console.log('Type story, fun or restart + Enter.');
 });
 

@@ -57,6 +57,6 @@ Several displays on one computer: `curl -s http://SERVER-IP:8050/screen.sh | POS
 | Story | 6 | http://localhost:8050/wall | the lines above |
 | Factory line | 4 | http://localhost:8050/factory | `curl -s http://SERVER-IP:8050/screen.sh \| MODE=factory sh -s N` (Windows: first `$env:MODE = "factory"`) |
 
-The factory is one conveyor through all four displays: 1 Make, 2 Paint, 3 Wrap, 4 Send. Put them side by side with thin edges. It repeats every 12 seconds without a visible jump.
+The factory is one conveyor through all four displays, running right to left. From left to right, set them up as 4 Send, 3 Wrap, 2 Paint, 1 Make, side by side with thin edges. It repeats every 12 seconds without a visible jump.
 
 Type `story`, `fun` or `restart` in the server window to switch every screen together. Restarting the server reloads every screen. Preview all screens on one page at http://localhost:8050/wall.

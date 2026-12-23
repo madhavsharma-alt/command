@@ -1,0 +1,9 @@
+work/
+film/
+film_new/
+make.sh
+clips/film.mp4
+clips/moon.mp4
+node_modules/
+.DS_Store
+.playwright-mcp/

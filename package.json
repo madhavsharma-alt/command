@@ -1,0 +1,10 @@
+{
+  "name": "santa-2050",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.11" },
+  "bin": { "santa": "server.js" },
+  "files": ["server.js", "scenes.json", "public", "screen.sh", "screen.ps1", "clips/[1-6].mp4", "clips/launch.mp4", "clips/factory-*.mp4"],
+  "scripts": { "test": "node --test" }
+}

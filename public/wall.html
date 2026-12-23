@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Wall preview</title>
+<style>body{margin:0;min-height:100vh;box-sizing:border-box;background:#111;display:grid;align-content:center;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px}iframe{width:100%;aspect-ratio:16/9;border:0}</style>
+<script type="module">
+// Every screen on one page. Anything after ? is passed on, e.g. /wall?mode=fun&t=12
+const factory = location.pathname === '/factory', screens = factory ? 4 : (await (await fetch('/state')).json()).screens;
+if (factory) document.body.style.cssText = 'grid-template-columns:repeat(4,1fr);gap:0;padding:0';
+for (let i = 1; i <= screens; i++) { const f = document.createElement('iframe'); f.title = `Screen ${i}`; f.allow = 'autoplay'; f.src = `/?seq=${i}&${factory ? 'mode=factory&' : ''}${location.search.slice(1)}`; document.body.append(f); }
+</script></html>

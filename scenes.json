@@ -1,0 +1,149 @@
+{
+  "title": "Santa 2050",
+  "scenes": [
+    {
+      "title": "The Question",
+      "place": "Home, Christmas Eve 2050",
+      "shots": [
+        {
+          "seconds": 5,
+          "who": "aarav",
+          "at": 1.6,
+          "line": "Mom, where is Santa? I want to meet him!"
+        },
+        {
+          "seconds": 5,
+          "who": "mother",
+          "at": 1.2,
+          "line": "Nobody has ever found him, Aarav."
+        },
+        {
+          "seconds": 5,
+          "who": "aarav",
+          "at": 0.5,
+          "line": "Then I will! Pip, wake up!"
+        }
+      ]
+    },
+    {
+      "title": "The Search",
+      "place": "Aarav's room, a thousand AI agents",
+      "shots": [
+        {
+          "seconds": 4,
+          "who": "aarav",
+          "at": 1.6,
+          "line": "Agents, wake up! Find Santa!"
+        },
+        {
+          "seconds": 6,
+          "who": "pip",
+          "at": 1.6,
+          "line": "Checking every chimney on Earth..."
+        },
+        {
+          "seconds": 5,
+          "who": "pip",
+          "at": 1.2,
+          "line": "Found it! Santa's factory. North Pole!"
+        }
+      ]
+    },
+    {
+      "title": "The Journey",
+      "place": "The Arctic, by hover-sled",
+      "shots": [
+        {
+          "seconds": 5,
+          "who": "aarav",
+          "at": 1.2,
+          "line": "Faster, Pip! Faster!"
+        },
+        {
+          "seconds": 5,
+          "who": "aarav",
+          "at": 1.0,
+          "line": "I can't see! Pip, light the way!"
+        },
+        {
+          "seconds": 5,
+          "who": "aarav",
+          "at": 1.6,
+          "line": "Whoa... it's real!"
+        }
+      ]
+    },
+    {
+      "title": "The Clue",
+      "place": "Santa's study, North Pole",
+      "shots": [
+        {
+          "seconds": 5,
+          "who": "aarav",
+          "at": 1.7,
+          "line": "Santa? Hello? He's not here!"
+        },
+        {
+          "seconds": 5,
+          "who": "pip",
+          "at": 0.9,
+          "line": "His cocoa is still warm. He just left!"
+        },
+        {
+          "seconds": 5,
+          "who": "aarav",
+          "at": 1.2,
+          "line": "The telescope! Santa is on the Moon!"
+        }
+      ]
+    },
+    {
+      "title": "The Rocket",
+      "place": "Santa's workshop, North Pole",
+      "shots": [
+        {
+          "seconds": 5,
+          "who": "aarav",
+          "at": 1.5,
+          "line": "Agents, let's build a spaceship!"
+        },
+        {
+          "seconds": 5,
+          "who": "pip",
+          "at": 0.7,
+          "line": "Engine on! Fins on! Nose cone on!"
+        },
+        {
+          "seconds": 5,
+          "who": "aarav",
+          "at": 1.3,
+          "line": "Santa, here I come!"
+        }
+      ]
+    },
+    {
+      "title": "The Gift",
+      "place": "The Moon",
+      "shots": [
+        {
+          "seconds": 6,
+          "who": "santa",
+          "at": 1.8,
+          "line": "Ho ho ho! You found me, Aarav!"
+        },
+        {
+          "seconds": 5,
+          "who": "santa",
+          "at": 0.8,
+          "line": "This present is for you."
+        },
+        {
+          "seconds": 4,
+          "who": "aarav",
+          "at": 0.5,
+          "line": "Thank you, Santa! Merry Christmas!"
+        }
+      ]
+    }
+  ]
+}

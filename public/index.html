@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Santa 2050</title>
+<style>
+  html,body{margin:0;height:100%;background:#050a24;overflow:hidden;cursor:none;color:#fff;font-family:Avenir Next,Avenir,Segoe UI,Ubuntu,sans-serif}
+  video,canvas,#text{position:fixed;inset:0;width:100%;height:100%}
+  video{object-fit:cover;transition:filter 1.5s,opacity .5s}
+  #text{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;box-sizing:border-box;padding:5vh 6vw}
+  #text.center{justify-content:center}
+  #big{font:600 11vh Georgia,serif;text-shadow:0 .4vh 3vh #000a}
+  #small{font-size:4.6vh;font-weight:600;text-shadow:0 0 1.2vh #000,0 .2vh .4vh #000}
+  #note{position:fixed;top:3vh;right:3vw;font-size:2.4vh;opacity:.7}
+</style>
+<video playsinline preload="auto"></video><video id="line" playsinline preload="auto"></video><canvas></canvas>
+<div id="text"><div id="big"></div><div id="small"></div></div><div id="note"></div>
+<script type="module">
+import { storyAt, shotAt, sceneLength, mod } from './timeline.js';
+import { drawFun, snow } from './fun.js';
+const q = new URLSearchParams(location.search), seq = Number(q.get('seq'));
+const $ = s => document.querySelector(s), video = $('video'), canvas = $('canvas'), c = canvas.getContext('2d');
+const say = (big, small, center) => { $('#big').textContent = big; $('#small').textContent = small; $('#text').className = center ? 'center' : ''; };
+// ?mode=fun&t=12 freezes one moment, for checking artwork.
+const frozen = q.has('t') ? Number(q.get('t')) : null;
+let state, samples = [], hasClip = false;
+const launch = new Audio(); // rocket sound for the live part
+fetch('/clips/launch.mp4').then(async r => { if (r.ok) launch.src = URL.createObjectURL(await r.blob()); }).catch(() => {});
+
+// Clock sync: the reply with the shortest round trip gives the best estimate of the server clock.
+async function poll() {
+  try {
+    const a = performance.now(), s = await (await fetch('/state', { cache: 'no-store', signal: AbortSignal.timeout(4000) })).json(), b = performance.now();
+    if (state && s.boot !== state.boot) return location.reload();
+    samples = [...samples.slice(-19), { rtt: b - a, offset: s.now - (a + b) / 2 }];
+    state = s;
+  } catch { /* server away: keep playing on the clock we have */ }
+  setTimeout(poll, samples.length < 6 ? 200 : 2000);
+}
+const clock = () => (performance.now() + samples.reduce((m, s) => s.rtt < m.rtt ? s : m).offset - state.epoch) / 1000;
+
+async function loadClip(index) {
+  // Whole clip in memory, so a network drop during the show does not matter.
+  const r = await fetch(`/clips/${index + 1}.mp4`);
+  if (!r.ok) return;
+  video.onloadeddata = () => { hasClip = true; }; // an unplayable file leaves the placeholder up instead of a black screen
+  video.src = URL.createObjectURL(await r.blob());
+}
+
+function pip(x, y, t) { // Pip's light, handed from one screen to the next
+  for (let i = 0; i < 26; i++) { c.globalAlpha = (1 - i / 26) * 0.8; c.fillStyle = i ? '#7fd4ff' : '#fff'; c.beginPath(); c.arc(x - i * 17, y + Math.sin(t * 7 - i * 0.35) * 26, 22 * (1 - i / 26) + 2, 0, 7); c.fill(); }
+  c.globalAlpha = 1;
+}
+const hush = () => { if (launch.currentTime) { launch.pause(); launch.currentTime = 0; } };
+function night(t) { const g = c.createLinearGradient(0, 0, 0, 900); g.addColorStop(0, '#050a24'); g.addColorStop(1, '#2c3a80'); c.fillStyle = g; c.fillRect(0, -4000, 1600, 9000); snow(c, 0, t); }
+
+const line = $('#line'); // factory mode: four clips of one conveyor, all following the shared clock
+function factory(t) {
+  if (!line.src) { line.src = `/clips/factory-${(seq - 1) % 4 + 1}.mp4`; line.onerror = () => { $('#note').textContent = 'No factory clip yet'; }; }
+  if (!line.duration) return;
+  const at = mod(t, line.duration);
+  if (Math.abs(line.currentTime - at) > 0.12 && !line.seeking) line.currentTime = at;
+  if (line.paused) line.play().catch(() => { line.muted = true; });
+}
+
+function story(t) {
+  const { scenes } = state, { index, phase, local } = storyAt(t, seq, scenes), scene = scenes[index], length = sceneLength(scene);
+  const showVideo = hasClip && (phase === 'play' || phase === 'done');
+  video.style.opacity = showVideo ? 1 : 0;
+  video.style.filter = phase === 'done' ? 'brightness(.45)' : '';
+  if (phase === 'play' && hasClip) {
+    if (Math.abs(video.currentTime - local) > 0.3 && local < video.duration - 0.1) video.currentTime = local;
+    if (video.paused && !video.ended) video.play().catch(() => { video.muted = true; });
+  } else if (!video.paused) video.pause();
+  if (!showVideo) night(t); else if (phase === 'done') snow(c, 0, t);
+
+  $('#note').textContent = !hasClip && phase === 'play' ? 'PLACEHOLDER: no clip yet' : '';
+  if (phase === 'live' && local < 12) { if (launch.src && launch.paused && !launch.ended) { launch.currentTime = local; launch.play().catch(() => {}); } } else hush();
+  if (phase === 'live' || phase === 'end') {
+    for (let i = 0; i < 70; i++) { const a = i * 2.4, r = ((local * 0.35 + i / 70) % 1); c.globalAlpha = 1 - r; c.fillStyle = ['#ffd166', '#e63946', '#fff', '#2a9d8f'][i % 4]; c.beginPath(); c.arc(800 + Math.cos(a) * r * 950, 450 + Math.sin(a) * r * 600, 9, 0, 7); c.fill(); } c.globalAlpha = 1;
+    phase === 'live' ? say('Lift off!', 'Next stop: the Moon', true) : say('Merry Christmas!', '', true);
+  } else if (phase === 'play') {
+    const shot = shotAt(scene, local);
+    hasClip ? say('', '') : say(scene.title, shot.line, true); // clips carry their own subtitles
+    if (local < 1.1) pip(local / 1.1 * 1000, 450, t);
+    if (local > length - 1) pip((local - length + 1) * 1700, 450, t);
+  } else say(phase === 'wait' ? scene.title : '', phase === 'wait' ? scene.place : '', true);
+}
+
+function frame() {
+  requestAnimationFrame(frame);
+  if (!state) return;
+  const w = Math.min(innerWidth * devicePixelRatio, 1920) | 0, h = w * innerHeight / innerWidth | 0;
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  const k = w / 1600; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); c.setTransform(k, 0, 0, k, 0, h - 900 * k);
+  const mode = q.get('mode') ?? state.mode, t = frozen ?? clock();
+  if (t < 0 || mode !== 'story') hush();
+  line.style.opacity = mode === 'factory' ? 1 : 0; if (mode !== 'factory' && !line.paused) line.pause();
+  if (mode === 'factory') { video.pause(); video.style.opacity = 0; say('', ''); factory(t); document.body.dataset.ready = '1'; return; }
+  if (t < 0) { video.pause(); video.style.opacity = 0; night(t); $('#note').textContent = ''; say('', '', true); }
+  else if (mode === 'fun') { video.pause(); video.style.opacity = 0; $('#note').textContent = ''; say('', ''); drawFun(c, seq, state.screens, t); }
+  else story(t);
+  document.body.dataset.ready = '1';
+}
+
+if (!Number.isInteger(seq) || seq < 1) say('Which screen is this?', 'Add ?seq=1 to the address (1 is the leftmost screen).', true);
+else { await poll(); while (!state) await new Promise(r => setTimeout(r, 500)); if (q.get('mode') !== 'factory') loadClip((seq - 1) % state.scenes.length).catch(() => setTimeout(() => location.reload(), 5000)); frame(); }
+</script></html>
